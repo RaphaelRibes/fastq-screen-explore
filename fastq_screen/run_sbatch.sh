@@ -2,16 +2,16 @@
 #SBATCH --job-name=fastq_screen_array
 #SBATCH --output=slurm_logs/fastq_screen_%A_%a.out
 #SBATCH --error=slurm_logs/fastq_screen_%A_%a.err
-#SBATCH --cpus-per-task=8
+#SBATCH --cpus-per-task=10
 #SBATCH --mem=16G
-#SBATCH --time=01:00:00
+#SBATCH --time=48:00:00
 #SBATCH --partition=cpu-dedicated
-#SBATCH --account=dedicated-cpu@cirad
+#SBATCH --account=dedicated-cpu@cirad-normal
 
 # 1. Définition des dossiers
 DATA_DIR="/scratch/projects/DATA/data/fastq2"
 CONFIG="/scratch/users/USER/fastq-screen-explore/FastQ_Screen_Genomes/fastq_screen.conf"
-BASE_OUT_DIR="/scratch/users/USER/fastq-screen-explore/results"
+BASE_OUT_DIR="/scratch/users/USER/fastq-screen-explore/results/fastq2"
 
 # 2. Création d'un tableau (array) contenant tous les fichiers .fastq.gz
 FILES=($DATA_DIR/*.fastq.gz)
@@ -33,4 +33,6 @@ mkdir -p "$OUT_DIR"
 echo "Traitement du fichier (Index $SLURM_ARRAY_TASK_ID) : $INPUT_FILE"
 
 # 5. Lancement de la commande
-pixi run fastq_screen --conf "$CONFIG" "$INPUT_FILE" --outdir "$OUT_DIR" --threads 8
+pixi run fastq_screen --conf "$CONFIG" "$INPUT_FILE" \
+                      --outdir "$OUT_DIR" --threads "$SLURM_CPUS_PER_TASK" \
+                      --nohits -force
